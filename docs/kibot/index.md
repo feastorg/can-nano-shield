@@ -14,4 +14,4 @@ The following files were generated from the latest PCB build:
 - [can-nano-shield-bom.html](./can-nano-shield-bom.html)
 - [can-nano-shield-ibom.html](./can-nano-shield-ibom.html)
 
-_Last updated automatically on 2026-04-20 at 15:24:18 UTC by KiBot via GitHub Actions._
+_Last updated automatically on 2026-06-13 at 02:04:54 UTC by KiBot via GitHub Actions._
