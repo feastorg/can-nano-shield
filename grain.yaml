@@ -1,4 +1,4 @@
-grain_schema_version: "1.0"
+grain_schema_version: "1.1"
 
 # ── Identity ──────────────────────────────────────────────────────────────────
 id: "can-nano-shield"
@@ -9,7 +9,7 @@ summary: "Arduino Nano-form-factor CAN bus shield with MCP2515 and TJA1051/3 for
 
 # ── Versioning ────────────────────────────────────────────────────────────────
 version:
-  hardware: null
+  hardware: "r1"
 
 # ── Licensing ─────────────────────────────────────────────────────────────────
 license:
@@ -32,6 +32,35 @@ related_slices: null
 hardware:
   form_factor: "arduino-nano-shield"
   pcb_layers: 2
+  exceptions:
+    - item: "jlc_side:C1"
+      reason: &bottom "every JLC part is on B.Cu, so the order stays one-sided; F.Cu is under the Nano"
+    - item: "jlc_side:C2"
+      reason: *bottom
+    - item: "jlc_side:C3"
+      reason: *bottom
+    - item: "jlc_side:C4"
+      reason: *bottom
+    - item: "jlc_side:C5"
+      reason: *bottom
+    - item: "jlc_side:C6"
+      reason: *bottom
+    - item: "jlc_side:C8"
+      reason: *bottom
+    - item: "jlc_side:D1"
+      reason: *bottom
+    - item: "jlc_side:R2"
+      reason: *bottom
+    - item: "jlc_side:Rt1"
+      reason: *bottom
+    - item: "jlc_side:Rt2"
+      reason: *bottom
+    - item: "jlc_side:U1"
+      reason: *bottom
+    - item: "jlc_side:U2"
+      reason: *bottom
+    - item: "jlc_side:Y1"
+      reason: *bottom
 
 # ── Firmware ──────────────────────────────────────────────────────────────────
 firmware: null
@@ -39,4 +68,4 @@ firmware: null
 # ── Metadata ──────────────────────────────────────────────────────────────────
 metadata:
   tags: ["can", "mcp2515", "tja1051", "shield", "nano"]
-  updated: "2026-06-12"
+  updated: "2026-12-23"
