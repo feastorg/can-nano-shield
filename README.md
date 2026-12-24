@@ -51,7 +51,13 @@ normal operation, and driving it high makes the node listen only. J3 carries no 
   [arduino-mcp2515](https://github.com/autowp/arduino-mcp2515) and
   [MCP_CAN_lib](https://github.com/coryjfowler/MCP_CAN_lib) use.
 - Poll for messages: INT is not connected as made. `mcp2515.readMessage()` polls by itself. In MCP_CAN_lib, use
-  `CAN0.checkReceive()` in place of reading the INT pin.
+  `if (CAN0.checkReceive() == CAN_MSGAVAIL)`: the call never returns 0, so do not test it alone. Remove the example's
+  lines with `CAN0_INT`: its pin 2 is a Slice's E-stop.
+- **Read often enough.** The controller holds two frames. On a full bus, read at least every 0.4 ms at 500 kbit/s and every
+  0.2 ms at 1 Mbit/s for 8-byte frames, and every 0.18 ms and 0.09 ms for frames without data. Do not block the loop, and
+  set the filters to the messages you need: `MCP_ANY` in MCP_CAN_lib's `begin()` turns them off.
+- **Check for lost frames:** the overflow flags are bits 6 and 7 of EFLG, `getError()` in MCP_CAN_lib and
+  `getErrorFlags()` in arduino-mcp2515.
 
 ## On a BREAD Slice
 
@@ -61,12 +67,14 @@ and on D2 it would hold the E-stop of the whole stack at "run".
 
 - **Fits as made**, from the Slices' Nano pins: AQDO, AQEC, AQOR, AQPH, BUCK, IOCT, LVAI, RLAY, SOLR, TEMP_NANO, VCAC and
   VCDC. They leave D10 and D12 free, and D11 and D13 are free or carry SPI.
+- **VCAC:** set D7 and D8 HIGH, as outputs, before the first SPI transfer. They select its two gain pots, which share SCK
+  and MOSI.
 - **IOAC** uses D10 for its ADC. Cut the Slice's SYNC link (its JP4), then cut JP12 here and close JP3: CS is then on D4.
 - **PRTO boards:** the same choice, by what you wired to D10.
 - **Not on another Slice.** RTDM and THRM_31855 drive D12 all the time, against the MCP2515. On GDHB, DCMT, HEAT, LEPD and
   others D10 to D13 switch loads.
 - Close JP4 (INT on D3) only without a Slice, or on one whose INT link is cut: IOAC, IOCT, PRTO_THTA, SERV,
-  SOLR, TEMP_NANO and USBP have one.
+  SOLR, TEMP_NANO and USBP have one. A link does not make a Slice fit: SERV and USBP use D10 themselves.
 - I have not checked that a shield and a Nano fit in a Slice's case.
 
 ## Setting the jumpers
