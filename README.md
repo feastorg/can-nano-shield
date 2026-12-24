@@ -52,6 +52,12 @@ All are solder jumpers.
   4.2 V, by its own README, and the TJA1051 needs 4.5 V. For a 3.3 V Nano, cut 1-2 first, then bridge 2-3
   ("3V3"). JP6 feeds the MCP2515, the transceiver's VIO and the CS pull-up, up to about 11 mA from the
   Nano's 3V3 pin. The transceiver's VCC stays on 5V, so a 3.3 V Nano must still supply 5 V on its 5V pin.
+- **Arduino's 3.3 V Nanos give no 5 V as delivered, or only on USB:**
+  - Nano 33 IoT, Nano 33 BLE and Nano RP2040 Connect: the pin is open until you bridge the VUSB solder jumper, SJ1. It
+    then carries USB's 5 V, so there is none when the Nano runs from VIN.
+  - Nano ESP32: the pin is VBUS, live only on USB.
+  - From Arduino's data sheets ABX00027, ABX00030, ABX00053 and ABX00083, read 2026-12-23. Measure 5 V on the pin
+    before you look for a fault on the bus.
 - **Termination, JP7 and JP8.** As made, both are closed and the board terminates the bus: 2 × 62 Ω with
   4.7 nF to GND at the middle, the split termination of NXP's AH1014 (62 Ω on pages 74-75 and in §8.5). Keep
   them closed on the two boards at the ends of the bus, and cut both on every board between.
@@ -73,7 +79,12 @@ The firmware's MCP2515 driver must be set for a 16 MHz crystal.
   below 3.5 to 4.5 V. Check for 4.5 V or more on the 5V pin with the bus running, or power the Nano from VIN.
 - D1 (TI ESD2CAN24-Q1) works to ±24 V and breaks down from 25.5 V, so keep a fault on the bus lines within
   ±24 V. The transceiver's 58 V does not apply to the whole board.
-- The bus is not isolated from the Nano.
+- **The bus is not isolated.** J4 pin 2 is the Nano's ground, and with USB connected it is the laptop's too. Between
+  boards on separate supplies, or with a laptop on an earthed charger, current can flow along the bus ground: run the
+  laptop from its battery or use a USB isolator.
+- **After a CAN line has touched a supply, check Rt1 and Rt2.** With JP7 and JP8 closed, up to 100 mA (the
+  transceiver's limit, TJA1051 datasheet, Table 7) then flows through both, about 0.6 W in each. They are 0.125 W
+  parts. With the power off and nothing on J4, CAN_H to CAN_L must read about 124 Ω: replace both if it does not.
 
 ## Bill of materials
 
