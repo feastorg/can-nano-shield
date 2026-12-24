@@ -11,6 +11,10 @@ into the top.
 - Revision: r1, not yet ordered, built or tested. No figure here is a measurement.
 - Known issues: [open issues](https://github.com/feastorg/can-nano-shield/issues).
 
+> **Set JP6 before you plug in a 3.3 V Nano.** As made, the board drives SO, INT and CS at up to 5 V, which can
+> damage a 3.3 V Nano. Cut JP6's 1-2 side first, then bridge 2-3. Never leave both sides closed: that shorts 5V to
+> 3V3. Do not use a 5 V Nano with JP6 at 3V3: its outputs exceed the MCP2515's limit of VDD + 1.0 V.
+
 ## Pinout
 
 CAN connector, J4 (JST S3B-XH-A-1; mates with an XHP-3 housing):
@@ -28,9 +32,12 @@ Nano pins used:
 | D2 | MCP2515 INT, active low | cut JP4 |
 | D3 | MCP2515 CS, 10k pull-up | cut JP3 |
 | D11, D12, D13 | SPI: MOSI, MISO, SCK | shared bus |
-| RST | MCP2515 RESET | cut JP5 |
+| RST | MCP2515 RESET, active low | cut JP5, then drive J3 pin 3 or pull it up to the logic supply (10k) |
 
-Every other Nano pin passes through J1 and J2 unconnected. I2C (A4, A5) stays free.
+RESET has no pull-up of its own and needs 0.85 VDD to read high, so never leave it open after cutting JP5.
+
+The board also uses the Nano's GND, 5V and 3V3 pins. The rest pass through J1 and J2 unconnected, I2C (A4, A5)
+included.
 
 Breakout, J3: 1 INT, 2 CS, 3 RST, 4 SLT. SLT is the transceiver's silent mode: R2 holds it low for
 normal operation, and driving it high makes the node listen only. J3 carries no power.
@@ -40,13 +47,14 @@ normal operation, and driving it high makes the node listen only. J3 carries no 
 All are solder jumpers.
 
 - **Logic level, JP6.** As made, pads 1-2 are joined ("5V"): for a 5 V Nano, such as the Arduino Nano,
-  Nano Every, [nano-328p](https://github.com/feastorg/nano-328p) or
-  [nano-4809](https://github.com/feastorg/nano-4809). For a 3.3 V Nano, cut 1-2 first, then bridge 2-3
+  Nano Every, [nano-4809](https://github.com/feastorg/nano-4809) or
+  [nano-328p](https://github.com/feastorg/nano-328p). Power the nano-328p from VIN: on USB its 5V can sit near
+  4.2 V, by its own README, and the TJA1051 needs 4.5 V. For a 3.3 V Nano, cut 1-2 first, then bridge 2-3
   ("3V3"). JP6 feeds the MCP2515, the transceiver's VIO and the CS pull-up, up to about 11 mA from the
   Nano's 3V3 pin. The transceiver's VCC stays on 5V, so a 3.3 V Nano must still supply 5 V on its 5V pin.
 - **Termination, JP7 and JP8.** As made, both are closed and the board terminates the bus: 2 × 62 Ω with
-  4.7 nF to GND at the middle, the split termination of NXP's AH1014 §8.5. Keep them closed on the two boards at the ends of the bus, and cut both on
-  every board between.
+  4.7 nF to GND at the middle, the split termination of NXP's AH1014 (62 Ω on pages 74-75 and in §8.5). Keep
+  them closed on the two boards at the ends of the bus, and cut both on every board between.
 - **Choke bypass, JP1 and JP2.** Open. Bridge both only if T1 is not fitted.
 
 The firmware's MCP2515 driver must be set for a 16 MHz crystal.

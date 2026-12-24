@@ -1,3 +1,5 @@
+> This page describes the old board, before r1. See the [README](../README.md) for the current one.
+
 # Details
 
 - Description: A compact CAN transceiver/controller shield for Arduino Nano form factor, enabling reliable CAN bus communication using A4/A5 for CAN_H/L.
