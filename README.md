@@ -1,3 +1,114 @@
 # can-nano-shield
 
-A compact Arduino Nano shield with MCP2515 & TJA1051/3 for easy CAN bus integration. Work-in-progress.
+A CAN bus shield for Nano-format boards: an MCP2515 controller on SPI, a TJA1051T/3 transceiver, a
+common-mode choke, split termination and ESD protection. 50 × 18 mm, two layers. The Nano plugs
+into the top.
+
+**Board:** KiCad project in [`hardware/`](hardware/) · details in [`grain.yaml`](grain.yaml)
+
+## Status
+
+- Revision: r1, not yet ordered, built or tested. No figure here is a measurement.
+- Known issues: [open issues](https://github.com/feastorg/can-nano-shield/issues).
+
+## Pinout
+
+CAN connector, J4 (JST S3B-XH-A-1; mates with an XHP-3 housing):
+
+| Pin | Signal |
+| --- | --- |
+| 1 | CAN_H ("H" on the board) |
+| 2 | GND |
+| 3 | CAN_L ("L" on the board) |
+
+Nano pins used:
+
+| Nano pin | Signal | To free the pin |
+| --- | --- | --- |
+| D2 | MCP2515 INT, active low | cut JP4 |
+| D3 | MCP2515 CS, 10k pull-up | cut JP3 |
+| D11, D12, D13 | SPI: MOSI, MISO, SCK | shared bus |
+| RST | MCP2515 RESET | cut JP5 |
+
+Every other Nano pin passes through J1 and J2 unconnected. I2C (A4, A5) stays free.
+
+Breakout, J3: 1 INT, 2 CS, 3 RST, 4 SLT. SLT is the transceiver's silent mode: R2 holds it low for
+normal operation, and driving it high makes the node listen only. J3 carries no power.
+
+## Setting the jumpers
+
+All are solder jumpers.
+
+- **Logic level, JP6.** As made, pads 1-2 are joined ("5V"): for a 5 V Nano, such as the Arduino Nano,
+  Nano Every, [nano-328p](https://github.com/feastorg/nano-328p) or
+  [nano-4809](https://github.com/feastorg/nano-4809). For a 3.3 V Nano, cut 1-2 first, then bridge 2-3
+  ("3V3"). JP6 feeds the MCP2515, the transceiver's VIO and the CS pull-up, up to about 11 mA from the
+  Nano's 3V3 pin. The transceiver's VCC stays on 5V, so a 3.3 V Nano must still supply 5 V on its 5V pin.
+- **Termination, JP7 and JP8.** As made, both are closed and the board terminates the bus: 2 × 62 Ω with
+  4.7 nF to GND at the middle, the split termination of NXP's AH1014 §8.5. Keep them closed on the two boards at the ends of the bus, and cut both on
+  every board between.
+- **Choke bypass, JP1 and JP2.** Open. Bridge both only if T1 is not fitted.
+
+The firmware's MCP2515 driver must be set for a 16 MHz crystal.
+
+## Ratings
+
+| Item | Limit | Source |
+| --- | --- | --- |
+| 5V pin | 4.5 to 5.5 V | TJA1051 VCC, NXP datasheet, Table 7 |
+| CAN bit rate | 1 Mbit/s, CAN 2.0B | MCP2515, Microchip DS20001801K |
+| SPI clock | 10 MHz | MCP2515, Microchip DS20001801K |
+| CAN_H, CAN_L to GND | ±58 V at the transceiver, absolute maximum | TJA1051, NXP datasheet, limiting values |
+| Bus current from 5V | 70 mA while sending, 110 mA with the bus shorted | TJA1051 ICC, NXP datasheet, Table 7 |
+
+- **USB power can be too low.** A Nano on USB feeds its 5V pin through a diode, and the transceiver turns off
+  below 3.5 to 4.5 V. Check for 4.5 V or more on the 5V pin with the bus running, or power the Nano from VIN.
+- D1 (TI ESD2CAN24-Q1) works to ±24 V and breaks down from 25.5 V, so keep a fault on the bus lines within
+  ±24 V. The transceiver's 58 V does not apply to the whole board.
+- The bus is not isolated from the Nano.
+
+## Bill of materials
+
+The schematic is the BOM: each fitted part carries `Manufacturer`, `MPN` and `LCSC`, a JLC part number when
+JLC places it or `hand` when it is soldered by hand. `just bom` writes `build/bom.csv`.
+
+- JLC places 14 parts, all on the bottom, so the order is a one-sided assembly: C1 to C6, C8, D1, R2, Rt1,
+  Rt2, U1, U2 and Y1.
+- By hand on the bottom: J3.
+- By hand on the top: T1, R1, C7, C9, J1, J2 and J4. Solder the small parts before J1 and J2. J1 and J2's
+  sockets stand 8.51 mm tall (Samtec SSQ), above J4's 6.1 mm (JST XH), so J4 fits under the Nano's end.
+- Snap the JLC panel's rails off and sand the edge before soldering the hand parts.
+
+## Before ordering
+
+The pre-fab checklist and how to order from JLC are in bread-infra's
+[jlc-ordering.md](https://github.com/feastorg/bread-infra/blob/main/docs/jlc-ordering.md#pre-fab-checklist).
+
+- [ ] Pre-fab checklist passed on commit <sha>, <YYYY-MM-DD>
+
+## Development
+
+`just check` runs ERC and DRC (with schematic parity) on the board and fails on any error. On every pull
+request the Docs Pipeline runs bread-infra's manifest and board validators, KiBot's ERC, DRC and fabrication
+outputs, and the `ok` gate over them.
+
+J1 and J2 use [KiCad-Master-Lib](https://github.com/feastorg/KiCad-Master-Lib): add its library tables, or
+ERC and DRC show library warnings.
+
+## Files of the old board
+
+These describe the board before r1, whose crystal was on the wrong pads. Do not order from them:
+
+- `hardware/outputs/` and `hardware/outputs.zip` (Gerbers and drill files)
+- `hardware/can-nano-shield.csv` and `hardware/can-nano-shield_procurement.ods` (parts lists)
+- `hardware/can-nano-shield-backups/`
+- `docs/details.md`, `docs/components-list.md`, and `board*.png` and `schem.png` in `docs/assets/images/`
+
+## References
+
+- Datasheets: [`docs/assets/datasheets/`](docs/assets/datasheets/) (MCP2515, TJA1051, and NXP's application
+  hints AH1014 for the termination, the bus capacitors and the choke)
+
+## License
+
+GPL-3.0, see [LICENSE](LICENSE).
