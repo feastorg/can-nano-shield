@@ -161,7 +161,9 @@ State on 2026-12-24, for the board with JP12 and R3:
   Samtec's SSQ page in pitch, body and height. That page gives no hole size. The tail is 0.635 mm square in the
   part's 3D model (`SSQ-115-03-T-S.step` in KiCad-Master-Lib), 0.90 mm across the corners. JLC holds a plated hole
   to +0.13 / -0.08 mm, so the 1.02 mm hole is at least 0.94 mm. Samtec's TSW page (F-226) recommends 1.02 ± 0.03 mm
-  for a 0.025 in square post, under its -LL option. J3 has the same post and a 1.00 mm hole, at least 0.92 mm.
+  for a 0.025 in square post, under its -LL option. J3 has the same post and the same hole.
+  JST asks for a 0.9 to 1.0 mm hole for J4's 0.64 mm square posts, and allows a larger one in glass-fibre board. I took
+  1.00 mm, at least 0.92 mm, against 0.91 mm across the post's corners.
   J1's and J2's pads are 1.7 mm, a 0.34 mm ring; the first 1.37 mm left 0.175 mm. For two layers and 1 oz copper
   JLC recommends 0.25 mm or more and makes no less than 0.18 mm
   ([PCB capabilities](https://jlcpcb.com/capabilities/pcb-capabilities), read 2026-12-24).
