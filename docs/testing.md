@@ -9,19 +9,31 @@ The board is not built, so nothing has been measured. Values marked "calculated"
 marked "sheet" are from the maker's data sheet. If a step fails, switch off, do what it says, and repeat it
 before you go on.
 
-- **You need** a 5 V Arduino Nano (not a 3.3 V one: see [JP6](../README.md#setting-the-jumpers)); a bench
-  supply for 5 to 8 V with a current limit and an output switch; a meter; an oscilloscope; a thermometer;
-  and two wires with 0.64 mm pins. From step 6 on a **second node,** another of these shields or a
-  [can-nano-shield-fieldbus](https://github.com/feastorg/can-nano-shield-fieldbus), with its own Nano, that
-  has passed its own page up to the two nodes; a cable for J4 (XHP-3 plug); and an RJ45 breakout and a
-  straight network cable if the second node is the fieldbus shield.
-- **Three test sketches,** none of which exists yet, each a few lines on
-  [arduino-mcp2515](https://github.com/autowp/arduino-mcp2515): CS on D10, crystal 16 MHz, 250 kbit/s.
-  Serial at 115200 baud. **Loop:** `setLoopbackMode()`, sends a frame a second and prints what comes back.
-  **Send:** ten frames a second with a running number, and prints `errorCountTX()`. **Receive:** polls, and
-  prints the number, how many were missed, `errorCountRX()` and `getErrorFlags()`. Send and Receive call
-  `setNormalMode()`, and Send raises its number only when `sendMessage()` returns `ERROR_OK`. Receive
-  counts from the first number it gets. None of them touches D2, D3 or D4.
+- **You need** a 5 V Arduino Nano with an ATmega328P (not a 3.3 V one: see
+  [JP6](../README.md#setting-the-jumpers)); a bench supply for 5 to 8 V with a current limit and an output
+  switch; a meter; an oscilloscope; a thermometer; and two wires with 0.64 mm pins. From step 6 on a
+  **second node,** another of these shields or a
+  [can-nano-shield-fieldbus](https://github.com/feastorg/can-nano-shield-fieldbus), with its own Nano,
+  that has passed its own page up to the two nodes; a cable for J4 (XHP-3 plug); and an RJ45 breakout and
+  a straight network cable if the second node is the fieldbus shield.
+- **The test sketch** is in `firmware/`, the same for both nodes. Load it with the Nano on the desk, from
+  the repo's root: `pio run -d firmware -t upload`, then `pio device monitor -d firmware`, 115200 baud.
+  Opening the monitor usually resets the Nano. After every reset it is in Loop at 250 kbit/s. **One key,
+  without Enter,** changes that, and starts the counts again: `l` **Loop,** a frame a second inside the
+  MCP2515, nothing on the bus; `s` **Send,** ten frames a second with a running number; `r` **Receive,**
+  which counts them; `2` 250 kbit/s; `5` 500 kbit/s, and Send then sends 200 a second. It touches none of
+  D2, D3 and D4, and has not run on a board.
+- **It prints a line a second,** and its last word sums it up:
+
+  ```text
+  LOOP 250k sent:12 back:12 us:400 ok
+  SEND 250k sent:120 TEC:0 REC:0 EFLG:00 err:0 ok
+  RECV 250k got:120 missed:0 TEC:0 REC:0 EFLG:00 err:0 ok
+  ```
+
+  TEC and REC are the MCP2515's error counters, the highest of that second, and EFLG its error flags.
+  `err:1` means that it saw a faulty frame. Receive counts from the first number it gets. On the desk,
+  without the shield, the line is `no answer from the MCP2515, or it was reset`.
 - **What can hurt:** nothing here hurts you. A reversed supply, or more than 5.5 V, on the 5V pin destroys
   U1 and U2. 12 V or 24 V on a CAN line burns Rt1 and Rt2. This board has no supply of its own, but a wrong
   cable can bring one.
@@ -62,15 +74,16 @@ from a reversed supply.** Lay the board on something that does not conduct.
 
 ## With a Nano, on USB
 
-4. Load the sketch Loop with the Nano on the desk. Fit it, USB in: the 5V pin on the underside reads 4.3 to
-   4.9 V (calculated).
+4. Load the sketch with the Nano on the desk. Fit it, USB in: the 5V pin on the underside reads 4.3 to 4.9
+   V (calculated).
    - Below 4.5 V U2 may switch itself off (sheet). For the bus steps then feed each Nano that reads below
      4.5 V at its VIN: USB out, supply at 8 V, limit 0.2 A for each, clipped with everything off to the
      underside pins VIN (plus) and GND beside it (minus). Supply on first, then USB.
-5. **The controller alone.** The sketch reports that the MCP2515 answers, and every frame comes back with
-   its number. That proves SPI, the reset and the crystal, but not U2 or the bus.
-   - No answer: check JP12, D10 to D13, R1, and that J3 RST reads near 5 V. It answers but nothing comes
-     back: check Y1, C1, C2 and the crystal setting.
+5. **The controller alone.** The sketch prints `LOOP` lines that end in `ok`: the MCP2515 answers, and
+   every frame comes back with its number. `us`, the time of a frame, is 330 to 500 at 250 kbit/s
+   (calculated). That proves SPI, the reset and the crystal, but not U2 or the bus.
+   - `no answer`: check JP12, D10 to D13, R1, and that J3 RST reads near 5 V. `not-in-mode` or
+     `nothing-back`: check Y1, C1 and C2. `us` at 650 or more: Y1 is not 16 MHz.
 
 ## Two nodes
 
@@ -80,30 +93,42 @@ from a reversed supply.** Lay the board on something that does not conduct.
    H to L, at the pads on the underside, now reads 60 to 65 Ω (calculated): two terminations.
    - About 124 Ω: one end is not terminated, or a wire is open. About 41 Ω: a third termination. Every node
      between the ends needs JP7 and JP8 cut.
-7. **Frames.** Send on this board, Receive on the other. The bus joins the grounds of both nodes: use one
-   laptop for both, or run them from their batteries. Open both serial monitors first: opening one can
-   reset its Nano. The sender's count may stand at up to 128 until the receiver runs, and then falls by one
-   a frame: wait until it reads 0. A thousand frames arrive, none is missed, and the error counts and flags
-   stay at 0. Then switch off, swap the two sketches, and repeat, so that both boards have sent and
-   received.
-   - `errorCountTX()` climbs to 128 and nothing arrives: the other node does not acknowledge. Check H and L
-     for a swap, the bit rate, and 5V at both nodes.
+7. **Frames.** Send (`s`) on this board, Receive (`r`) on the other. The bus joins the grounds of both
+   nodes: use one laptop for both, or run them from their batteries. Open both serial monitors first:
+   opening one can reset its Nano. The sender's `TEC` may stand at up to 128 until the receiver runs, and
+   then falls by one a frame: wait until its line ends in `ok`, and press `r` once more. `got` passes 1000
+   in under two minutes, `missed` stays at 0, and both lines end in `ok`. Then switch off, swap the two
+   keys, and repeat, so that both boards have sent and received.
+   - If not, read both lines. This is what I expect from the rules of CAN, not a measurement:
+
+     | Sender | Receiver | Look at |
+     | --- | --- | --- |
+     | `no-ack`, TEC at 128 | `silent` | the sender works, and nobody hears it: a wire open, H and L swapped, or the other node's 5V or U2 |
+     | `no-ack` or `bus-off` | `garbled` | the second word of both lines: the bit rates differ. If they are the same: the receiver hears, but cannot answer. Check its U2, and that J3 SLT is low |
+     | `bus-off` | any | the sender does not read back what it sends: H and L shorted, U2, or its 5V. Switch off, unplug J4, and send again: still `bus-off` is this board, `no-ack` is the cable or the other node |
+     | `blocked` or `not-in-mode` | any | something holds the bus, or U2 says so. Switch off, unplug J4, and send again: `no-ack` is the cable or the other node. The same word: press `l`. If Loop is `ok`, it is this board's U2; if not, step 5 |
+     | any | `not-in-mode` | the same, with the receiver's J4 unplugged and `s` on it |
+     | `ok` | `missed` | the receiver lost frames. EFLG at 80: it read too slowly |
+     | `errors` that stays | any | TEC or REC does not come back to 0: 5V on both nodes, the plugs, the terminations |
+
+     **One missing termination does not show here** on a short cable. Only the 60 to 65 Ω of step 6 prove
+     both.
 8. **The lines on the oscilloscope.** Its ground on J4's GND: it is earthed, and so is GND from now on. At
    rest H and L sit at 2.0 to 3.0 V. During a frame H goes to 2.75 to 4.5 V, L to 0.5 to 2.25 V, and the
-   difference is 1.5 to 3 V (sheet). The shortest pulse is 4 µs. 2 or 8 µs: the crystal setting is wrong in
-   both sketches.
+   difference is 1.5 to 3 V (sheet). The shortest pulse is 4 µs. 2 or 8 µs: the wrong key, or Y1 is not 16
+   MHz.
    - One line does not move: check JP1 or JP2, and U2. In both cases take the oscilloscope off.
-9. **A broken cable.** Pull the plug out of J4 while this board sends: `errorCountTX()` climbs to 128 and
-   stays there. Plug it in again: the frames go on, and the count falls. If it needs a reset instead, write
-   it down: the node will not recover by itself.
+9. **A broken cable.** Pull the plug out of J4 while this board sends: `TEC` climbs to between 128 and 135
+   and stays there, and the line says `no-ack`. Plug it in again: the frames go on, and `TEC` falls. If it
+   needs a reset instead, write it down: the node will not recover by itself.
 
 ## At its limits
 
-10. 500 kbit/s in both sketches, 200 frames a second, a cable of 1 m or less, for 30 minutes. No frame is
-    missed, 5V stays at 4.5 V or more on both nodes, and U2, on the underside, stays under 85 °C, my own
-    limit.
-    - Frames missed and the error counts at 0: the receiving sketch is too slow. Error counts above 0: go
-      back to 250 kbit/s, and check the cable and the terminations.
+10. A cable of 1 m or less. Key `5` on both nodes: 500 kbit/s, 200 frames a second. When the sender's line
+    ends in `ok`, press `r` once more. For 30 minutes `missed` stays at 0, 5V stays at 4.5 V or more on
+    both nodes, and U2, on the underside, stays under 85 °C, my own limit.
+    - `missed` climbs with TEC and REC at 0: the receiving sketch is too slow. TEC or REC above 0: go back
+      to 250 kbit/s, and check the cable and the terminations.
 
 ## On a Slice
 
@@ -125,11 +150,11 @@ filters and T1.
 
 Write the values here, then make a [bench
 record](https://github.com/feastorg/bread-infra/blob/main/spec/slice/bench-records.md) with the board's
-stamp, both nodes, the library's version and the instruments.
+stamp, both nodes, the sketch's commit and the instruments.
 
 | What (step first) | Expected | Read | Date |
 | --- | --- | --- | --- |
-| Board's stamp, second node, library, instruments |  |  |  |
+| Board's stamp, second node, sketch, instruments |  |  |  |
 | 2: H to L / RST to J3 RST | 122 to 127 Ω / about 1 kΩ |  |  |
 | 3: current / H and L to GND | under 0.03 A / 2.0 to 3.0 V |  |  |
 | 4: 5V on USB | 4.3 to 4.9 V |  |  |
