@@ -111,8 +111,8 @@ from a reversed supply.** Lay the board on something that does not conduct.
     page, on the bench supply, nothing on its outputs. Everything off: its Nano out, the shield in, J3 at
     the end where the Slice's Nano had its USB, the Nano with the Slice's own sketch on top. 12 V first,
     then USB. Repeat the Slice's e-stop step: it works as before.
-    - The stop no longer works: everything off, take the shield out, and measure D2 to J3 again as in step
-      2. Such a shield must not go near a Loaf.
+    - The stop no longer works: everything off, take the shield out, and measure D2 to J3 again as in
+      step 2. Such a shield must not go near a Loaf.
 
 **After a CAN line has touched 12 V or 24 V:** everything off, unplug J4, and measure H to L as in step 2.
 If it is not 122 to 127 Ω, replace Rt1 and Rt2: they are 0.125 W parts. Then repeat steps 3 and 7.
