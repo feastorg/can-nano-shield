@@ -198,4 +198,4 @@ These describe the board before r1, whose crystal was on the wrong pads. Do not 
 
 ## License
 
-GPL-3.0, see [LICENSE](LICENSE).
+Hardware under CERN-OHL-S-2.0, software under GPL-3.0-or-later: see [LICENSING.md](LICENSING.md).
