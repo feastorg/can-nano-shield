@@ -190,10 +190,8 @@ ERC and DRC show library warnings.
 
 These describe the board before r1, whose crystal was on the wrong pads. Do not order from them:
 
-- `hardware/outputs/` and `hardware/outputs.zip` (Gerbers and drill files)
-- `hardware/can-nano-shield.csv` and `hardware/can-nano-shield_procurement.ods` (parts lists)
-- `hardware/can-nano-shield-backups/`
-- `docs/details.md`, `docs/components-list.md`, and `board*.png` and `schem.png` in `docs/assets/images/`
+- `docs/components-list.md`
+- `docs/assets/images/cmc_revision.jpg` (a part of its schematic)
 
 ## References
 
